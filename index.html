@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geraden im R^3</title>
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --surface: #ffffff;
+        --ink: #172033;
+        --muted: #5d6678;
+        --line: #dce3ee;
+        --blue: #185ee6;
+        --green: #079455;
+        --green-soft: #e7f7ef;
+        --red: #e03131;
+        --red-soft: #fdecec;
+        --orange: #f28c18;
+        --orange-soft: #fff0dc;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #ffffff 0%, var(--bg) 42%);
+        color: var(--ink);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        width: min(1440px, 100%);
+        margin: 0 auto;
+        padding: 18px 16px 24px;
+      }
+
+      .hero {
+        padding: 10px 2px 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 5vw, 4.8rem);
+        line-height: 1;
+      }
+
+      .hero p {
+        max-width: 640px;
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: clamp(1.05rem, 1.7vw, 1.28rem);
+        line-height: 1.45;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.85fr) minmax(520px, 1.3fr);
+        gap: 18px;
+      }
+
+      .panel {
+        min-width: 0;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 22px 70px rgba(28, 39, 62, 0.08);
+      }
+
+      .left-panel {
+        padding: clamp(18px, 2.2vw, 30px);
+      }
+
+      .mini-notes {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .mini-note {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 10px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        margin-top: 8px;
+        border-radius: 50%;
+      }
+
+      .hint {
+        margin: 16px 0;
+        padding: 15px 16px;
+        border-left: 6px solid var(--blue);
+        border-radius: 8px;
+        background: #edf4ff;
+        color: #1d376b;
+        font-size: 1.08rem;
+        line-height: 1.4;
+      }
+
+      .controls {
+        display: grid;
+        gap: 16px;
+      }
+
+      .new-line-button {
+        min-height: 54px;
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        background: var(--blue);
+        color: #ffffff;
+        cursor: pointer;
+        font-weight: 800;
+        box-shadow: 0 12px 28px rgba(24, 94, 230, 0.22);
+      }
+
+      .slider-row {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfcff;
+      }
+
+      .control-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 750;
+      }
+
+      .t-pill {
+        color: var(--orange);
+        background: var(--orange-soft);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        min-height: 44px;
+        accent-color: var(--orange);
+      }
+
+      .scene-panel {
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        min-height: 660px;
+      }
+
+      .scene-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .scene-head h2 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .touch-note {
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-align: right;
+      }
+
+      .equation-box {
+        display: grid;
+        gap: 14px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        background: #ffffff;
+      }
+
+      .equation-label {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .equation,
+      .vector-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+      }
+
+      .equation {
+        font-size: clamp(1.45rem, 2.4vw, 2.4rem);
+      }
+
+      .vector-form {
+        font-size: clamp(1.08rem, 1.8vw, 1.36rem);
+      }
+
+      .math-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        border-radius: 8px;
+        padding: 4px 12px;
+      }
+
+      .support {
+        color: var(--green);
+        background: var(--green-soft);
+      }
+
+      .direction {
+        color: var(--red);
+        background: var(--red-soft);
+      }
+
+      .moving {
+        color: var(--orange);
+        background: var(--orange-soft);
+      }
+
+      .overvec {
+        position: relative;
+        display: inline-block;
+        padding-top: 0.18em;
+      }
+
+      .overvec::before {
+        content: "->";
+        position: absolute;
+        top: -0.52em;
+        left: 0;
+        right: 0;
+        font-size: 0.62em;
+        text-align: center;
+      }
+
+      .column-vector {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        min-height: 74px;
+        padding: 3px 8px;
+      }
+
+      .vector-paren {
+        font-size: 3rem;
+        font-weight: 300;
+        line-height: 0.8;
+      }
+
+      .vector-values {
+        display: grid;
+        grid-template-rows: repeat(3, auto);
+        justify-items: center;
+        gap: 2px;
+        min-width: 24px;
+        line-height: 1;
+      }
+
+      #ggb-element {
+        min-height: 590px;
+        width: 100%;
+        background: #eef3f9;
+      }
+
+      @media (max-width: 1050px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+
+        #ggb-element {
+          min-height: 520px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .app {
+          padding-inline: 12px;
+        }
+
+        .scene-head {
+          display: grid;
+        }
+
+        .touch-note {
+          text-align: left;
+        }
+
+        #ggb-element {
+          min-height: 460px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1>Geraden im R<sup>3</sup></h1>
+        <p>Verändere den Parameter <strong>t</strong> und beobachte, wie sich der orange Punkt auf der Gerade bewegt.</p>
+      </header>
+
+      <section class="main-grid">
+        <article class="panel left-panel">
+          <div class="mini-notes">
+            <div class="mini-note">
+              <span class="dot" style="background: var(--green)"></span>
+              <span><strong>p</strong> ist der Stützvektor. Er zeigt zum Startpunkt der Gerade.</span>
+            </div>
+            <div class="mini-note">
+              <span class="dot" style="background: var(--red)"></span>
+              <span><strong>u</strong> ist der Richtungsvektor. Er legt die Richtung der Gerade fest.</span>
+            </div>
+            <div class="mini-note">
+              <span class="dot" style="background: var(--orange)"></span>
+              <span><strong>x</strong> ist der Punkt auf der Gerade, den du mit dem Regler erreichst.</span>
+            </div>
+          </div>
+
+          <div class="hint" id="dynamic-hint">Bei t = 0 befindest du dich genau beim Stützpunkt.</div>
+
+          <section class="controls">
+            <button class="new-line-button" id="new-line-button" type="button">Neue Gerade</button>
+            <div class="slider-row">
+              <label class="control-label" for="t-slider">
+                Parameter t
+                <span class="t-pill" id="t-pill">t = 0</span>
+              </label>
+              <input id="t-slider" type="range" min="-5" max="5" step="0.1" value="0" />
+            </div>
+          </section>
+        </article>
+
+        <aside class="panel scene-panel">
+          <div class="scene-head">
+            <h2>3D-Ansicht</h2>
+            <span class="touch-note">Mit einem Finger drehen, mit zwei Fingern zoomen.</span>
+          </div>
+          <div class="equation-box">
+            <p class="equation-label">Geradengleichung in Parameterform</p>
+            <div class="equation">
+              <span class="math-chip moving"><span class="overvec">x</span></span>
+              <span>=</span>
+              <span class="math-chip support">p</span>
+              <span>+</span>
+              <span>t ·</span>
+              <span class="math-chip direction">u</span>
+            </div>
+            <div class="vector-form" id="equation-readout"></div>
+          </div>
+          <div id="ggb-element"></div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const colors = {
+        support: [7, 148, 85],
+        direction: [224, 49, 49],
+        moving: [242, 140, 24],
+        line: [24, 94, 230],
+      };
+
+      const state = {
+        p: { x: 1, y: 1, z: 1 },
+        u: { x: 2, y: 1, z: 1 },
+        t: 0,
+      };
+
+      const elements = {
+        tSlider: document.querySelector("#t-slider"),
+        newLineButton: document.querySelector("#new-line-button"),
+        equationReadout: document.querySelector("#equation-readout"),
+        tPill: document.querySelector("#t-pill"),
+        dynamicHint: document.querySelector("#dynamic-hint"),
+      };
+
+      let ggb = null;
+      let constructionReady = false;
+
+      const formatNumber = (value) => {
+        const rounded = Math.round(value * 100) / 100;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0+$/, "");
+      };
+
+      const commandPoint = ({ x, y, z }) => `(${formatNumber(x)}, ${formatNumber(y)}, ${formatNumber(z)})`;
+
+      const currentPoint = () => ({
+        x: state.p.x + state.t * state.u.x,
+        y: state.p.y + state.t * state.u.y,
+        z: state.p.z + state.t * state.u.z,
+      });
+
+      const columnVectorMarkup = ({ x, y, z }, className) => `
+        <span class="math-chip ${className} column-vector">
+          <span class="vector-paren">(</span>
+          <span class="vector-values">
+            <span>${formatNumber(x)}</span>
+            <span>${formatNumber(y)}</span>
+            <span>${formatNumber(z)}</span>
+          </span>
+          <span class="vector-paren">)</span>
+        </span>
+      `;
+
+      const randomInteger = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      const randomVector = () => {
+        let vector = { x: 0, y: 0, z: 0 };
+        while (Math.abs(vector.x) + Math.abs(vector.y) + Math.abs(vector.z) === 0) {
+          vector = { x: randomInteger(-3, 3), y: randomInteger(-3, 3), z: randomInteger(-3, 3) };
+        }
+        return vector;
+      };
+
+      const curveExpression = () => {
+        const p = state.p;
+        const u = state.u;
+        return [
+          `(${formatNumber(p.x)}) + s * (${formatNumber(u.x)})`,
+          `(${formatNumber(p.y)}) + s * (${formatNumber(u.y)})`,
+          `(${formatNumber(p.z)}) + s * (${formatNumber(u.z)})`,
+        ].join(", ");
+      };
+
+      const setColor = (name, color) => ggb.setColor(name, color[0], color[1], color[2]);
+
+      const setVisibleLabel = (name, caption) => {
+        ggb.setCaption(name, caption);
+        ggb.setLabelStyle(name, 3);
+        ggb.setLabelVisible(name, true);
+      };
+
+      const clearGeoGebraConstruction = () => {
+        ["P", "Q", "A", "gerade", "stuetz", "richtung"].forEach((name) => {
+          try {
+            ggb.deleteObject(name);
+          } catch (error) {}
+        });
+      };
+
+      const buildGeoGebraConstruction = () => {
+        if (!ggb) return;
+        clearGeoGebraConstruction();
+        ggb.evalCommand('SetPerspective("T")');
+
+        const q = {
+          x: state.p.x + state.u.x,
+          y: state.p.y + state.u.y,
+          z: state.p.z + state.u.z,
+        };
+
+        ggb.evalCommand(`P = ${commandPoint(state.p)}`);
+        ggb.evalCommand(`Q = ${commandPoint(q)}`);
+        ggb.evalCommand(`A = ${commandPoint(currentPoint())}`);
+        ggb.evalCommand(`gerade = Curve(${curveExpression()}, s, -5.5, 5.5)`);
+        ggb.evalCommand("stuetz = Vector((0, 0, 0), P)");
+        ggb.evalCommand("richtung = Vector(P, Q)");
+
+        setColor("P", colors.support);
+        setColor("A", colors.moving);
+        setColor("gerade", colors.line);
+        setColor("stuetz", colors.support);
+        setColor("richtung", colors.direction);
+
+        ggb.evalCommand("SetPointSize(P, 3)");
+        ggb.evalCommand("SetPointSize(A, 4)");
+        ggb.evalCommand("SetLineThickness(gerade, 8)");
+        ggb.evalCommand("SetLineThickness(stuetz, 5)");
+        ggb.evalCommand("SetLineThickness(richtung, 5)");
+        ggb.setVisible("Q", false);
+
+        ggb.setLabelVisible("P", false);
+        setVisibleLabel("A", "x");
+        setVisibleLabel("gerade", "g");
+        setVisibleLabel("stuetz", "p");
+        setVisibleLabel("richtung", "u");
+
+        ggb.evalCommand("ShowAxes(true)");
+        ggb.evalCommand("ShowGrid(true)");
+        ggb.setCoordSystem(-8, 8, -8, 8, -6, 6);
+        constructionReady = true;
+      };
+
+      const updateText = () => {
+        elements.tPill.textContent = `t = ${formatNumber(state.t)}`;
+        elements.equationReadout.innerHTML = `
+          <span class="math-chip moving"><span class="overvec">x</span></span>
+          <span>=</span>
+          ${columnVectorMarkup(state.p, "support")}
+          <span>+</span>
+          <span>t ·</span>
+          ${columnVectorMarkup(state.u, "direction")}
+        `;
+
+        if (Math.abs(state.t) < 0.0001) {
+          elements.dynamicHint.textContent = "Bei t = 0 befindest du dich genau beim Stützpunkt.";
+        } else if (state.t > 0) {
+          elements.dynamicHint.textContent = "Wenn t größer wird, gehst du in Richtung des Richtungsvektors.";
+        } else {
+          elements.dynamicHint.textContent = "Wenn t negativ wird, gehst du in die entgegengesetzte Richtung.";
+        }
+      };
+
+      const updateGeoGebra = () => {
+        if (!ggb) return;
+        if (!constructionReady) buildGeoGebraConstruction();
+        const a = currentPoint();
+        ggb.setCoords("A", a.x, a.y, a.z);
+      };
+
+      const syncAll = () => {
+        updateText();
+        updateGeoGebra();
+      };
+
+      elements.newLineButton.addEventListener("click", () => {
+        state.p = { x: randomInteger(-3, 3), y: randomInteger(-3, 3), z: randomInteger(-2, 3) };
+        state.u = randomVector();
+        state.t = 0;
+        elements.tSlider.value = "0";
+        constructionReady = false;
+        syncAll();
+      });
+
+      elements.tSlider.addEventListener("input", (event) => {
+        state.t = Number(event.target.value);
+        syncAll();
+      });
+
+      const initGeoGebra = () => {
+        const rect = document.querySelector("#ggb-element").getBoundingClientRect();
+        const params = {
+          appName: "3d",
+          id: "ggbApplet",
+          width: Math.max(320, Math.round(rect.width)),
+          height: Math.max(430, Math.round(rect.height)),
+          language: "de",
+          showToolBar: false,
+          showAlgebraInput: false,
+          showMenuBar: false,
+          showResetIcon: false,
+          enableLabelDrags: false,
+          enableRightClick: false,
+          enableShiftDragZoom: true,
+          useBrowserForJS: true,
+          perspective: "T",
+          appletOnLoad: (api) => {
+            ggb = api;
+            window.ggbApi = api;
+            syncAll();
+          },
+        };
+
+        new GGBApplet(params, true).inject("ggb-element");
+      };
+
+      window.addEventListener("resize", () => {
+        if (!ggb) return;
+        const rect = document.querySelector("#ggb-element").getBoundingClientRect();
+        ggb.setSize(Math.max(320, Math.round(rect.width)), Math.max(430, Math.round(rect.height)));
+      });
+
+      updateText();
+      initGeoGebra();
+    </script>
+  </body>
+</html>
